@@ -10,7 +10,6 @@ An immersive 3D coffee-shop landing page built with React + Vite + React Three F
 ## Run locally
 
 ```bash
-cd react-app
 npm install
 npm run dev
 ```
@@ -20,7 +19,6 @@ Opens on http://127.0.0.1:5174
 ## Build
 
 ```bash
-cd react-app
 npm run build
 npm run preview
 ```
@@ -28,7 +26,7 @@ npm run preview
 ## Structure
 
 ```
-react-app/
+.
 ├── index.html
 ├── package.json
 ├── vite.config.js
