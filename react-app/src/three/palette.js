@@ -1,0 +1,31 @@
+export const C = {
+  // core
+  cream: '#F1E6CE',
+  paper: '#F8F2E2',
+  espresso: '#1E120A',
+  roast: '#6B3A1F',
+  roastDark: '#4A2712',
+  terracotta: '#D2653A',
+  terracottaDark: '#A94A24',
+  sage: '#6B8269',
+  sageDark: '#4E6350',
+  milk: '#EFE3CC',
+  bean: '#3A1E10',
+  steel: '#BCB5A8',
+  black: '#120A06',
+
+  // environment
+  concrete: '#B8AD99',
+  concreteDark: '#948A78',
+  asphalt: '#2E2822',
+  asphaltLine: '#E8D9B6',
+  brick: '#B34E28',
+  brickDark: '#7E331A',
+  mustard: '#E0A030',
+  dustyBlue: '#4A6773',
+  windowLight: '#F1D788',
+  leaf: '#7C9A6E',
+  leafDark: '#4E6B44',
+  clay: '#9A5432',
+  slate: '#3A3630',
+};
