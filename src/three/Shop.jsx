@@ -42,7 +42,7 @@ function Shell() {
         <Box key={`bag-${row}-${i}`} size={[1.6, 1.6, 0.9]} position={[-6.5 + i * 2.6, y + 0.95, -7.3]} color={bagColor} />
       );
       shelves.push(
-        <Box key={`label-${row}-${i}`} size={[0.8, 0.5, 0.05]} position={[-6.5 + i * 2.6, y + 1.0, -6.84]} color={C.cream} />
+        <Box key={`label-${row}-${i}`} size={[0.8, 0.5, 0.05]} position={[-6.5 + i * 2.6, y + 1.0, -6.8]} color={C.cream} />
       );
     }
   }
@@ -138,6 +138,7 @@ function Sign() {
 function HangingLights() {
   const items = [];
   for (let i = 0; i < 5; i++) {
+    if (i === 2) continue; // skip centre light — it occludes the menu billboard at zoom-in
     items.push(<Box key={`cord-${i}`} size={[0.08, 2, 0.08]} position={[-8 + i * 4, 8.5, 1]} color={C.espresso} />);
     items.push(<Box key={`bulb-${i}`} size={[0.5, 0.5, 0.5]} position={[-8 + i * 4, 7.2, 1]} color={C.terracotta} />);
   }
@@ -250,33 +251,24 @@ function Syphon({ position }) {
 }
 
 function CeilingSlats() {
-  // ceiling wooden slats for depth (inside shop)
+  // ceiling wooden slats for depth — skip the two closest to the back wall to
+  // avoid z-fighting with the awning stripes at z=-6.3
   const slats = [];
   for (let i = 0; i < 6; i++) {
-    slats.push(<Box key={`cs-${i}`} size={[16, 0.18, 0.5]} position={[0, 9.4, -6 + i * 1.2]} color={C.roast} castShadow={false} />);
+    if (i < 2) continue;
+    slats.push(
+      <Box
+        key={`cs-${i}`}
+        size={[16, 0.18, 0.5]}
+        position={[0, 9.4, -6 + i * 1.2]}
+        color={C.roast}
+        castShadow={false}
+      />
+    );
   }
   return <group>{slats}</group>;
 }
 
-function WindowFrame() {
-  // a big front window frame on the shop (looking in from outside)
-  return (
-    <group>
-      {/* glass pane (subtle transparent via color only; still flat) */}
-      <Box size={[8, 5.5, 0.1]} position={[4, 4.5, 1.6]} color={C.windowLight} receiveShadow={false} />
-      {/* mullions */}
-      <Box size={[0.25, 5.8, 0.2]} position={[4, 4.5, 1.7]} color={C.espresso} />
-      <Box size={[8.2, 0.25, 0.2]} position={[4, 4.5, 1.7]} color={C.espresso} />
-      <Box size={[8.5, 0.4, 0.3]} position={[4, 7.3, 1.6]} color={C.espresso} />
-      <Box size={[8.5, 0.4, 0.3]} position={[4, 1.7, 1.6]} color={C.espresso} />
-      <Box size={[0.4, 5.8, 0.3]} position={[-0.1, 4.5, 1.6]} color={C.espresso} />
-      <Box size={[0.4, 5.8, 0.3]} position={[8.1, 4.5, 1.6]} color={C.espresso} />
-      {/* painted logo on glass */}
-      <Box size={[2.6, 0.3, 0.05]} position={[4, 5.6, 1.72]} color={C.espresso} />
-      <Box size={[2.6, 0.3, 0.05]} position={[4, 3.4, 1.72]} color={C.espresso} />
-    </group>
-  );
-}
 
 export default function Shop() {
   return (
@@ -285,8 +277,6 @@ export default function Shop() {
       <Shell />
       <CeilingSlats />
       <Counter />
-      <MenuBoard position={[-4, 7.2, -7.55]} />
-      <MenuBoard position={[4, 7.2, -7.55]} />
       <Sign />
       <HangingLights />
 

@@ -3,16 +3,39 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useScrollRef } from '../hooks/useScroll.jsx';
 
-// 7-waypoint path: street wide → storefront → threshold → interior → counter → machine → menu board
+// Weighted path. t ∈ [0,1] = global page scroll.
+// Menu zoom-in plateau = t 0.38-0.48, then pull back for DOM reveal.
 const path = [
-  { pos: new THREE.Vector3(22, 9, 26),   look: new THREE.Vector3(0, 4, 0) },   // street wide
-  { pos: new THREE.Vector3(14, 6, 20),   look: new THREE.Vector3(2, 4, 2) },   // approach storefront
-  { pos: new THREE.Vector3(6,  5, 14),   look: new THREE.Vector3(2, 3, 0) },   // at the door
-  { pos: new THREE.Vector3(2,  5, 10),   look: new THREE.Vector3(0, 3, -2) },  // crossing threshold
-  { pos: new THREE.Vector3(-2, 5.5, 7),  look: new THREE.Vector3(-2, 3, -4) }, // interior wide over tables
-  { pos: new THREE.Vector3(2,  4.5, 2),  look: new THREE.Vector3(-2, 3, -4) }, // counter approach
-  { pos: new THREE.Vector3(-1, 4, 0),    look: new THREE.Vector3(0, 5, -7) },  // look at menu board
+  { t: 0.00, pos: new THREE.Vector3(22, 9, 26),   look: new THREE.Vector3(0, 4, 0) },
+  { t: 0.14, pos: new THREE.Vector3(14, 7, 18),   look: new THREE.Vector3(2, 4, 2) },
+  { t: 0.24, pos: new THREE.Vector3(6,  6, 10),   look: new THREE.Vector3(0, 5, -2) },
+  { t: 0.32, pos: new THREE.Vector3(0,  7, 6),    look: new THREE.Vector3(0, 7, -4) },   // menu framed
+  { t: 0.40, pos: new THREE.Vector3(0,  7, 1.5),  look: new THREE.Vector3(0, 7, -4) },   // zoomed in
+  { t: 0.48, pos: new THREE.Vector3(0,  7, 1.5),  look: new THREE.Vector3(0, 7, -4) },   // hold
+  { t: 0.58, pos: new THREE.Vector3(6,  7, 6),    look: new THREE.Vector3(0, 5, -4) },   // start pull-back
+  { t: 0.68, pos: new THREE.Vector3(14, 8, 14),   look: new THREE.Vector3(0, 4, -2) },   // wide interior
+  { t: 0.85, pos: new THREE.Vector3(20, 9, 22),   look: new THREE.Vector3(0, 4, 0) },
+  { t: 1.00, pos: new THREE.Vector3(22, 10, 26),  look: new THREE.Vector3(0, 4, 0) },
 ];
+
+function samplePath(t, outPos, outLook) {
+  // Clamp
+  if (t <= path[0].t) { outPos.copy(path[0].pos); outLook.copy(path[0].look); return; }
+  const last = path[path.length - 1];
+  if (t >= last.t) { outPos.copy(last.pos); outLook.copy(last.look); return; }
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i];
+    const b = path[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const span = b.t - a.t;
+      const k = span > 0 ? (t - a.t) / span : 0;
+      const ease = k * k * (3 - 2 * k);
+      outPos.copy(a.pos).lerp(b.pos, ease);
+      outLook.copy(a.look).lerp(b.look, ease);
+      return;
+    }
+  }
+}
 
 export default function CameraRig() {
   const { camera } = useThree();
@@ -28,15 +51,7 @@ export default function CameraRig() {
     s.mouseX += (s.mtx - s.mouseX) * 0.05;
     s.mouseY += (s.mty - s.mouseY) * 0.05;
 
-    const t = s.current;
-    const seg = t * (path.length - 1);
-    const i = Math.min(Math.floor(seg), path.length - 2);
-    const k = seg - i;
-    // smooth the segment blend
-    const ease = k * k * (3 - 2 * k);
-
-    tmpPos.copy(path[i].pos).lerp(path[i + 1].pos, ease);
-    tmpLook.copy(path[i].look).lerp(path[i + 1].look, ease);
+    samplePath(s.current, tmpPos, tmpLook);
 
     camera.position.set(
       tmpPos.x + s.mouseX * 0.8,
